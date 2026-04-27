@@ -1,3 +1,1 @@
-const apiSource = 'https://server.gymbuddy.site/api';
-
-export default apiSource;
+export const API_URL = 'https://server.gymbuddy.site/api';

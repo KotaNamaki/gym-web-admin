@@ -1,38 +1,22 @@
-import React from 'react';
-import { Layout, Sidebar } from 'react-admin';
-import AppBar from './AppBar';
-import Menu from './Menu';
+import { Layout, AppBar, UserMenu, Logout } from 'react-admin';
+import { Box, Typography } from '@mui/material';
 
-const MySidebar = (props: any) => (
-    <Sidebar 
-        {...props} 
-        sx={{
-            '& .MuiDrawer-paper': {
-                backgroundColor: '#0f172a',
-                color: '#94a3b8',
-                borderRight: 'none',
-                width: 256,
-            },
-            '& .RaSidebar-fixed': {
-                width: 256,
-            }
-        }}
-    />
+const MyAppBar = () => (
+    <AppBar userMenu={<UserMenu><Logout /></UserMenu>} container={Box}>
+        <Typography
+            variant="h6"
+            color="inherit"
+            id="react-admin-title"
+            sx={{
+                fontWeight: 800,
+                fontSize: '1.25rem',
+                letterSpacing: '-0.025em',
+            }}
+        >
+            FITNESS<span style={{ color: '#3b82f6' }}>ADMIN</span>
+        </Typography>
+        <Box flex="1" />
+    </AppBar>
 );
 
-export const MyLayout = (props: any) => (
-    <Layout 
-        {...props} 
-        appBar={AppBar} 
-        sidebar={MySidebar}
-        menu={Menu}
-        sx={{
-            '& .RaLayout-content': {
-                backgroundColor: '#f8fafc',
-                padding: '2rem !important',
-            }
-        }}
-    />
-);
-
-export default MyLayout;
+export const MyLayout = (props: any) => <Layout {...props} appBar={MyAppBar} />;

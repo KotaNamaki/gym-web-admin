@@ -1,115 +1,76 @@
-import { Admin, Resource, defaultTheme } from 'react-admin';
+import { Admin, Resource } from 'react-admin';
 import { dataProvider } from './providers/dataProvider';
 import { authProvider } from './auth/authProvider';
+import { MyLayout } from './layout/Layout';
+import Dashboard from './dashboard/Dashboard';
+import MyLoginPage from './auth/LoginPage';
+import { darkTheme } from './theme';
+
 import users from './resources/users';
 import sessions from './resources/sessions';
 import bookings from './resources/bookings';
 import progress from './resources/progress';
 import reviews from './resources/reviews';
 import trainers from './resources/trainers';
-import Dashboard from './dashboard/Dashboard';
-import { MyLayout } from './layout/Layout';
-import LoginPage from './auth/LoginPage';
 
-const myTheme = {
-    ...defaultTheme,
-    palette: {
-        primary: {
-            main: '#2563eb', // blue-600
-        },
-        secondary: {
-            main: '#64748b', // slate-500
-        },
-        background: {
-            default: '#f8fafc', // slate-50
-            paper: '#ffffff',
-        },
-        text: {
-            primary: '#1e293b', // slate-800
-            secondary: '#64748b', // slate-500
-        },
-    },
-    typography: {
-        fontFamily: '"Inter", sans-serif',
-        h6: {
-            fontWeight: 700,
-        },
-    },
-    components: {
-        ...defaultTheme.components,
-        MuiButton: {
-            styleOverrides: {
-                root: {
-                    textTransform: 'none',
-                    fontWeight: 600,
-                    borderRadius: 8,
-                },
-            },
-        },
-        MuiCard: {
-            styleOverrides: {
-                root: {
-                    borderRadius: 12,
-                    boxShadow: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
-                    border: '1px solid #e2e8f0',
-                },
-            },
-        },
-        RaMenuItemLink: {
-            styleOverrides: {
-                root: {
-                    borderRadius: 8,
-                    margin: '2px 8px',
-                    padding: '10px 12px',
-                    color: '#94a3b8',
-                    '&:hover': {
-                        backgroundColor: '#1e293b',
-                    },
-                    '&.RaMenuItemLink-active': {
-                        backgroundColor: 'rgba(37, 99, 235, 0.1)',
-                        color: '#60a5fa',
-                        border: '1px solid rgba(37, 99, 235, 0.2)',
-                    },
-                },
-            },
-        },
-    }
-};
+import PeopleIcon from '@mui/icons-material/People';
+import EventIcon from '@mui/icons-material/Event';
+import BookIcon from '@mui/icons-material/Book';
+import TrendingUpIcon from '@mui/icons-material/TrendingUp';
+import RateReviewIcon from '@mui/icons-material/RateReview';
+
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 export default function App() {
   return (
     <Admin
+      title="FITNESS ADMIN"
       dataProvider={dataProvider}
       authProvider={authProvider}
       dashboard={Dashboard}
-      theme={myTheme}
       layout={MyLayout}
-      loginPage={LoginPage}
+      theme={darkTheme}
+      loginPage={MyLoginPage}
+      requireAuth
     >
       <Resource
-        name="users"
+        name="user"
         {...users}
+        icon={PeopleIcon}
         options={{ label: 'Members' }}
       />
       <Resource
         name="trainers"
         {...trainers}
+        icon={PeopleIcon}
+        options={{ label: 'Trainers' }}
       />
       <Resource
         name="sessions"
         {...sessions}
+        icon={EventIcon}
+        options={{ label: 'Schedule' }}
       />
       <Resource
         name="bookings"
         {...bookings}
+        icon={BookIcon}
+        options={{ label: 'Bookings' }}
       />
       <Resource
         name="progress"
         {...progress}
+        icon={TrendingUpIcon}
+        options={{ label: 'Progress' }}
       />
       <Resource
         name="reviews"
         {...reviews}
+        icon={RateReviewIcon}
+        options={{ label: 'Feedback' }}
       />
     </Admin>
   );

@@ -1,27 +1,27 @@
-import {
-  List,
-  Datagrid,
-  TextField,
-  ReferenceField,
-  NumberField,
-  DateField,
-  DeleteButton
+import { 
+    List, 
+    Datagrid, 
+    TextField, 
+    ReferenceField, 
+    DateField, 
+    NumberField,
+    DeleteButton
 } from 'react-admin';
 
 export const ReviewList = () => (
-  <List perPage={20}>
-    <Datagrid>
-      <TextField source="id" />
-      <ReferenceField source="session_id" reference="sessions">
-        <TextField source="title" />
-      </ReferenceField>
-      <ReferenceField source="member_id" reference="users" label="Member">
-        <TextField source="nama" />
-      </ReferenceField>
-      <NumberField source="rating_score" label="Rating" />
-      <TextField source="comment" />
-      <DateField source="datetime_created" label="Reviewed At" showTime />
-      <DeleteButton />
-    </Datagrid>
-  </List>
+    <List>
+        <Datagrid>
+            <TextField source="id" />
+            <ReferenceField source="user_id" reference="user" label="User">
+                <TextField source="nama" />
+            </ReferenceField>
+            <ReferenceField source="session_id" reference="sessions" label="Session">
+                <TextField source="title" />
+            </ReferenceField>
+            <NumberField source="rating_score" label="Rating" />
+            <TextField source="comment" />
+            <DateField source="created_at" showTime />
+            <DeleteButton />
+        </Datagrid>
+    </List>
 );

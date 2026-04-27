@@ -1,27 +1,18 @@
-import React from 'react';
-import { Menu, MenuProps } from 'react-admin';
-import { Box, Typography } from '@mui/material';
+import { Menu } from 'react-admin';
+import PeopleIcon from '@mui/icons-material/People';
+import EventIcon from '@mui/icons-material/Event';
+import BookIcon from '@mui/icons-material/Book';
+import TrendingUpIcon from '@mui/icons-material/TrendingUp';
+import RateReviewIcon from '@mui/icons-material/RateReview';
+import DashboardIcon from '@mui/icons-material/Dashboard';
 
-const MyMenu = (props: MenuProps) => {
-    return (
-        <Box sx={{ mt: 2 }}>
-            <Box sx={{ px: 3, py: 2, mb: 2, backgroundColor: '#020617', display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                 <Box sx={{ 
-                    width: 32, 
-                    height: 32, 
-                    bgcolor: '#2563eb', 
-                    borderRadius: 1, 
-                    display: 'flex', 
-                    alignItems: 'center', 
-                    justifyContent: 'center',
-                    fontWeight: 700,
-                    color: 'white'
-                 }}>FS</Box>
-                 <Typography variant="h6" sx={{ color: 'white', fontWeight: 700, fontSize: '1.125rem', letterSpacing: '-0.025em' }}>FitAdmin Pro</Typography>
-            </Box>
-            <Menu {...props} />
-        </Box>
-    );
-};
-
-export default MyMenu;
+export const MyMenu = () => (
+    <Menu>
+        <Menu.DashboardItem primaryText="Analytics" leftIcon={<DashboardIcon />} />
+        <Menu.ResourceItem name="user" primaryText="Users" leftIcon={<PeopleIcon />} />
+        <Menu.ResourceItem name="sessions" primaryText="Sessions" leftIcon={<EventIcon />} />
+        <Menu.ResourceItem name="bookings" primaryText="Bookings" leftIcon={<BookIcon />} />
+        <Menu.ResourceItem name="progress" primaryText="Progress" leftIcon={<TrendingUpIcon />} />
+        <Menu.ResourceItem name="reviews" primaryText="Reviews" leftIcon={<RateReviewIcon />} />
+    </Menu>
+);

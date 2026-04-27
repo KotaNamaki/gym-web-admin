@@ -1,11 +1,7 @@
-import { SessionList } from './SessionList';
-import { SessionEdit } from './SessionEdit';
-import { SessionCreate } from './SessionCreate';
-import { Calendar } from 'lucide-react';
+import { SessionList, SessionCreate, SessionEdit } from './SessionList';
 
 export default {
     list: SessionList,
-    edit: SessionEdit,
     create: SessionCreate,
-    icon: Calendar,
+    edit: SessionEdit,
 };

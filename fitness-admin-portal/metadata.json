@@ -1,6 +1,6 @@
 {
-  "name": "Fitness Admin Portal",
-  "description": "A comprehensive admin dashboard for managing fitness sessions, member bookings, and progress tracking.",
+  "name": "Fitness Admin Panel",
+  "description": "A comprehensive administration dashboard for managing fitness sessions, bookings, member progress, and user accounts using react-admin and MUI.",
   "requestFramePermissions": [],
   "majorCapabilities": []
 }

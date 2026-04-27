@@ -1,9 +1,6 @@
-import axios from 'axios';
-import queryString from 'query-string';
-import { DataProvider, fetchUtils, RaRecord } from 'react-admin';
-import apiSource from '../config/apiSource';
-
-const apiUrl = apiSource;
+import { DataProvider, fetchUtils } from 'react-admin';
+import { stringify } from 'query-string';
+import { API_URL } from '../config/apiSource';
 
 const httpClient = (url: string, options: any = {}) => {
     if (!options.headers) {
@@ -16,140 +13,129 @@ const httpClient = (url: string, options: any = {}) => {
     return fetchUtils.fetchJson(url, options);
 };
 
-// Map resource names to actual API endpoints if different
-const resourceMap: { [key: string]: string } = {
-    users: 'user',
-    sessions: 'sessions',
-    trainers: 'trainers',
-    bookings: 'bookings',
-    progress: 'progress',
-    reviews: 'reviews',
-};
-
 export const dataProvider: DataProvider = {
     getList: (resource, params) => {
         const { page, perPage } = params.pagination;
         const { field, order } = params.sort;
         const query = {
             ...params.filter,
-            _page: page,
-            _limit: perPage,
             _sort: field,
             _order: order,
+            _start: (page - 1) * perPage,
+            _end: page * perPage,
+            _page: page,
+            _limit: perPage,
         };
-        const endpoint = resourceMap[resource] || resource;
-        const url = `${apiUrl}/${endpoint}?${queryString.stringify(query)}`;
+        const url = `${API_URL}/${resource}?${stringify(query)}`;
+
         return httpClient(url).then(({ headers, json }) => {
-            const data = Array.isArray(json) ? json : (json.data && Array.isArray(json.data) ? json.data : []);
+            // Check if response is an array or has a data property
+            const data = Array.isArray(json) ? json : (json.data || []);
+            const totalHeader = headers.get('content-range') || headers.get('x-total-count');
+            const total = totalHeader ? parseInt(totalHeader.split('/').pop() || '0', 10) : data.length;
             return {
                 data: data,
-                total: parseInt(headers.get('x-total-count') || headers.get('content-range')?.split('/').pop() || data.length.toString(), 10),
+                total: total,
             };
         });
     },
 
-    getOne: (resource, params) => {
-        const endpoint = resourceMap[resource] || resource;
-        return httpClient(`${apiUrl}/${endpoint}/${params.id}`).then(({ json }) => ({
-            data: json.data || json,
-        }));
-    },
+    getOne: (resource, params) =>
+        httpClient(`${API_URL}/${resource}/${params.id}`).then(({ json }) => ({
+            data: json,
+        })),
 
     getMany: (resource, params) => {
-        const endpoint = resourceMap[resource] || resource;
-        const query = {
-            id: params.ids,
-        };
-        const url = `${apiUrl}/${endpoint}?${queryString.stringify(query)}`;
-        return httpClient(url).then(({ json }) => {
-            const data = Array.isArray(json) ? json : (json.data && Array.isArray(json.data) ? json.data : []);
-            return { data };
-        });
+        try {
+            return Promise.all(
+                (params.ids || []).map(id =>
+                    httpClient(`${API_URL}/${resource}/${id}`)
+                )
+            ).then(responses => ({
+                data: responses.map(({ json }) => Array.isArray(json) ? json[0] : (json.data || json)),
+            }));
+        } catch (error) {
+            return Promise.reject(error);
+        }
     },
 
     getManyReference: (resource, params) => {
-        const endpoint = resourceMap[resource] || resource;
+        const { page, perPage } = params.pagination;
+        const { field, order } = params.sort;
         const query = {
+            ...params.filter,
             [params.target]: params.id,
+            _sort: field,
+            _order: order,
+            _start: (page - 1) * perPage,
+            _end: page * perPage,
+            _page: page,
+            _limit: perPage,
         };
-        const url = `${apiUrl}/${endpoint}?${queryString.stringify(query)}`;
+        const url = `${API_URL}/${resource}?${stringify(query)}`;
+
         return httpClient(url).then(({ headers, json }) => {
-            const data = Array.isArray(json) ? json : (json.data && Array.isArray(json.data) ? json.data : []);
+            const data = Array.isArray(json) ? json : (json.data || []);
+            const totalHeader = headers.get('content-range') || headers.get('x-total-count');
+            const total = totalHeader ? parseInt(totalHeader.split('/').pop() || '0', 10) : data.length;
             return {
                 data: data,
-                total: parseInt(headers.get('content-range')?.split('/').pop() || data.length.toString(), 10),
+                total: total,
             };
         });
     },
 
     update: (resource, params) => {
-        const endpoint = resourceMap[resource] || resource;
-        let method = 'PUT';
-        let url = `${apiUrl}/${endpoint}/${params.id}`;
-
-        if (resource === 'bookings') {
-            method = 'PATCH';
-            url = `${apiUrl}/${endpoint}/${params.id}/status`;
-        }
-
+        const url = `${API_URL}/${resource}/${params.id}`;
+        // The API uses PATCH for status updates in bookings, but standard PUT for others
+        const method = resource === 'bookings' ? 'PATCH' : 'PUT';
+        
         return httpClient(url, {
             method: method,
             body: JSON.stringify(params.data),
-        }).then(({ json }) => ({ data: json.data || json.user || json }));
+        }).then(({ json }) => ({ data: json }));
     },
 
     updateMany: (resource, params) => {
-        const endpoint = resourceMap[resource] || resource;
-        return Promise.all(
-            params.ids.map(id => {
-                let method = 'PUT';
-                let url = `${apiUrl}/${endpoint}/${id}`;
-
-                if (resource === 'bookings') {
-                    method = 'PATCH';
-                    url = `${apiUrl}/${endpoint}/${id}/status`;
-                }
-
-                return httpClient(url, {
-                    method: method,
-                    body: JSON.stringify(params.data),
-                });
-            })
-        ).then(responses => ({ data: responses.map(({ json }) => (json.data?.id || json.user?.id || json.id)) }));
-    },
-
-    create: <RecordType extends Omit<RaRecord, "id"> = any, ResultRecordType extends RaRecord = RecordType & { id: any }>(resource: string, params: any) => {
-        let endpoint = resourceMap[resource] || resource;
-        
-        // For users and trainers, use the /create endpoint
-        if (resource === 'users' || resource === 'trainers') {
-            endpoint = 'user/create';
-        }
-
-        return httpClient(`${apiUrl}/${endpoint}`, {
-            method: 'POST',
+        const query = {
+            id: params.ids,
+        };
+        return httpClient(`${API_URL}/${resource}?${stringify(query)}`, {
+            method: 'PUT',
             body: JSON.stringify(params.data),
-        }).then(({ json }) => {
-            const returnedData = json.data || json.user || json;
-            return { data: { ...params.data, id: returnedData.id || json.id } as ResultRecordType };
-        });
+        }).then(({ json }) => ({ data: json }));
     },
 
-    delete: (resource, params) => {
-        const endpoint = resourceMap[resource] || resource;
-        return httpClient(`${apiUrl}/${endpoint}/${params.id}`, {
-            method: 'DELETE',
-        }).then(({ json }) => ({ data: json.data || json }));
+    create: (resource, params) => {
+        try {
+            let url = `${API_URL}/${resource}`;
+            if (resource === 'user') url = `${API_URL}/user/create`;
+            
+            return httpClient(url, {
+                method: 'POST',
+                body: JSON.stringify(params.data),
+            }).then(({ json }) => {
+                const id = json.id || json.data?.id || json.insertId || Math.random().toString(36).substr(2, 9);
+                return {
+                    data: { ...params.data, id: id } as any,
+                };
+            });
+        } catch (error) {
+            return Promise.reject(error);
+        }
     },
+
+    delete: (resource, params) =>
+        httpClient(`${API_URL}/${resource}/${params.id}`, {
+            method: 'DELETE',
+        }).then(({ json }) => ({ data: json })),
 
     deleteMany: (resource, params) => {
-        const endpoint = resourceMap[resource] || resource;
-        return Promise.all(
-            params.ids.map(id =>
-                httpClient(`${apiUrl}/${endpoint}/${id}`, {
-                    method: 'DELETE',
-                })
-            )
-        ).then(responses => ({ data: responses.map(({ json }) => (json.data?.id || json.id)) }));
+        const query = {
+            id: params.ids,
+        };
+        return httpClient(`${API_URL}/${resource}?${stringify(query)}`, {
+            method: 'DELETE',
+        }).then(({ json }) => ({ data: json }));
     },
 };
